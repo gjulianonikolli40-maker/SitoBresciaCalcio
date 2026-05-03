@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brescia Calcio — Progetto di Informatica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:ital,wght@0,300;0,400;0,600;0,700;0,900;1,300;1,700&family=Barlow:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet" />
+  <style>
+    /* ========================
+       VARIABILI COLORI
+       ======================== */
+    :root {
+      --blu:            #0A1628;
+      --blu-mid:        #0D1F3C;
+      --blu-card:       #111d35;
+      --blu-chiaro:     #1a2d50;
+      --azzurro:        #1565C0;
+      --azzurro-vivo:   #1E88E5;
+      --azzurro-glow:   #42A5F5;
+      --bianco:         #FFFFFF;
+      --oro:            #F5A623;
+      --oro-chiaro:     #FFD166;
+      --grigio-testo:   #B8C5D6;
+      --grigio-chiaro:  #6B7E99;
+      --ombra-oro:      rgba(245, 166, 35, 0.25);
+      --glow-azzurro:   rgba(30, 136, 229, 0.3);
+      --radius-lg:      16px;
+      --radius-md:      12px;
+    }
+
+    /* ========================
+       RESET E BASE
+       ======================== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    ::selection { background: rgba(30,136,229,0.35); color: var(--bianco); }
+
+    body {
+      font-family: 'Barlow', sans-serif;
+      background: var(--blu);
+      color: var(--bianco);
+      line-height: 1.7;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 0%, rgba(21,101,192,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 100%, rgba(245,166,35,0.06) 0%, transparent 50%);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ========================
+       BARRA AVANZAMENTO SCROLL
+       ======================== */
+    #scroll-bar {
+      position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+      background: linear-gradient(90deg, var(--azzurro-vivo), var(--oro));
+      z-index: 9999; transition: width 0.1s linear; border-radius: 0 2px 2px 0;
+    }
+
+    /* ========================
+       HEADER
+       ======================== */
+    header {
+      background: linear-gradient(180deg, #060d1a 0%, var(--blu-mid) 100%);
+      color: var(--bianco);
+      padding: 60px 32px 50px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(245,166,35,0.2);
+    }
+    header::before {
+      content: "";
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(-60deg, transparent, transparent 60px, rgba(21,101,192,0.04) 60px, rgba(21,101,192,0.04) 61px);
+    }
+    header::after {
+      content: "";
+      position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, transparent, var(--azzurro-vivo), var(--oro), var(--azzurro-vivo), transparent);
+      background-size: 200% 100%;
+      animation: shimmer 3s infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .header-deco {
+      position: absolute; top: -60px; right: -60px;
+      width: 280px; height: 280px;
+      border: 1px solid rgba(245,166,35,0.08);
+      border-radius: 50%;
+    }
+    .header-deco::after {
+      content: ""; position: absolute; inset: 30px;
+      border: 1px solid rgba(21,101,192,0.12); border-radius: 50%;
+    }
+    .header-inner { position: relative; z-index: 1; }
+
+    .badge {
+      display: inline-block;
+      background: rgba(245,166,35,0.1);
+      color: var(--oro-chiaro);
+      border: 1px solid rgba(245,166,35,0.3);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.72rem; font-weight: 600;
+      letter-spacing: 4px; text-transform: uppercase;
+      padding: 5px 20px; border-radius: 30px; margin-bottom: 20px;
+    }
+
+    header h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3.5rem, 9vw, 7rem);
+      letter-spacing: 6px; line-height: 0.95;
+      margin-bottom: 14px;
+      text-shadow: 0 0 60px rgba(30,136,229,0.3);
+    }
+    header h1 .gold { color: var(--oro); text-shadow: 0 0 40px rgba(245,166,35,0.4); }
+    header h1 .leone { font-size: 0.7em; margin-right: 8px; }
+
+    header p.sottotitolo {
+      font-size: 0.8rem; opacity: 0.45; font-weight: 300;
+      letter-spacing: 4px; text-transform: uppercase;
+      font-family: 'Barlow Condensed', sans-serif;
+    }
+
+    /* ========================
+       NAVIGAZIONE
+       ======================== */
+    nav {
+      background: rgba(6,13,26,0.97);
+      backdrop-filter: blur(24px);
+      display: flex; flex-wrap: wrap; justify-content: center;
+      position: sticky; top: 0; z-index: 200;
+      border-bottom: 1px solid rgba(21,101,192,0.2);
+      box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    }
+    nav::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(245,166,35,0.4), transparent);
+    }
+    nav a {
+      color: rgba(255,255,255,0.45);
+      text-decoration: none;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.78rem; font-weight: 600;
+      letter-spacing: 2.5px; text-transform: uppercase;
+      padding: 15px 22px; position: relative;
+      transition: color 0.3s; cursor: pointer;
+    }
+    nav a::after {
+      content: ""; position: absolute;
+      bottom: 0; left: 50%; right: 50%; height: 2px;
+      background: var(--oro);
+      transition: left 0.3s, right 0.3s;
+      border-radius: 2px 2px 0 0;
+    }
+    nav a:hover { color: var(--bianco); }
+    nav a:hover::after { left: 15%; right: 15%; }
+    nav a.active { color: var(--oro); }
+    nav a.active::after { left: 8%; right: 8%; }
+
+    /* ========================
+       MAIN / PAGINE
+       ======================== */
+    main {
+      max-width: 1000px; margin: 0 auto;
+      padding: 60px 28px 100px;
+      flex: 1; width: 100%;
+      position: relative; z-index: 1;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .page.active > * { animation: fadeUp 0.55s ease both; }
+    .page.active > *:nth-child(1) { animation-delay: 0.04s; }
+    .page.active > *:nth-child(2) { animation-delay: 0.09s; }
+    .page.active > *:nth-child(3) { animation-delay: 0.14s; }
+    .page.active > *:nth-child(4) { animation-delay: 0.19s; }
+    .page.active > *:nth-child(5) { animation-delay: 0.24s; }
+
+    /* ========================
+       TIPOGRAFIA
+       ======================== */
+    h2.titolo-sezione {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.6rem; color: var(--bianco);
+      letter-spacing: 4px; padding-bottom: 16px; margin-bottom: 32px;
+      position: relative;
+    }
+    h2.titolo-sezione::after {
+      content: ""; position: absolute; bottom: 0; left: 0;
+      width: 100%; height: 1px;
+      background: linear-gradient(90deg, var(--azzurro-vivo), var(--oro) 30%, transparent);
+    }
+    h2.titolo-sezione::before {
+      content: ""; position: absolute; bottom: -1px; left: 0;
+      width: 50px; height: 3px;
+      background: var(--oro); border-radius: 2px;
+    }
+    h3.h3-sezione {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.3rem; font-weight: 700;
+      color: var(--bianco); margin: 36px 0 16px;
+      letter-spacing: 2px; text-transform: uppercase;
+    }
+    p {
+      margin-bottom: 18px; font-size: 1.02rem;
+      color: var(--grigio-testo); max-width: 740px;
+      line-height: 1.85; font-weight: 300;
+    }
+    .ev { color: var(--azzurro-glow); font-weight: 600; }
+
+    /* ========================
+       COMPONENTI
+       ======================== */
+    .info-box {
+      background: linear-gradient(135deg, rgba(21,101,192,0.1), rgba(30,136,229,0.06));
+      border: 1px solid rgba(21,101,192,0.25);
+      border-left: 3px solid var(--azzurro-vivo);
+      padding: 20px 26px; border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      margin: 24px 0; font-size: 0.92rem; line-height: 2;
+      color: var(--grigio-testo);
+    }
+    .info-box strong { color: var(--oro-chiaro); }
+
+    .stat-box {
+      background: linear-gradient(135deg, var(--blu-card) 0%, rgba(21,101,192,0.08) 100%);
+      border: 1px solid rgba(21,101,192,0.2);
+      border-radius: var(--radius-lg);
+      padding: 28px 28px 24px; margin: 10px 0;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+      position: relative; overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+    }
+    .stat-box::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--azzurro-vivo), var(--oro));
+    }
+    .stat-box:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4), 0 0 30px var(--glow-azzurro);
+      border-color: rgba(30,136,229,0.4);
+    }
+    .stat-box .numero {
+      font-family: 'Bebas Neue', sans-serif; font-size: 3.2rem;
+      color: var(--oro); line-height: 1; letter-spacing: 3px;
+      text-shadow: 0 0 30px rgba(245,166,35,0.3);
+    }
+    .stat-box .etichetta {
+      font-size: 0.75rem; color: var(--grigio-chiaro);
+      text-transform: uppercase; letter-spacing: 1.5px; line-height: 1.6;
+      font-family: 'Barlow Condensed', sans-serif;
+    }
+
+    .griglia-2 {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 20px; margin-top: 12px;
+    }
+
+    .card {
+      background: var(--blu-card);
+      border: 1px solid rgba(21,101,192,0.2);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+      transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+      position: relative; overflow: hidden;
+    }
+    .card::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--azzurro-vivo), var(--azzurro-glow));
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4), 0 0 30px var(--glow-azzurro);
+      border-color: rgba(30,136,229,0.4);
+    }
+    .card h3 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.2rem; font-weight: 700;
+      color: var(--bianco); margin-bottom: 4px;
+    }
+    .card .ruolo {
+      font-size: 0.68rem; font-weight: 600; color: var(--oro);
+      text-transform: uppercase; letter-spacing: 2.5px; margin-bottom: 14px;
+      font-family: 'Barlow Condensed', sans-serif;
+    }
+    .card p { font-size: 0.9rem; color: var(--grigio-testo); line-height: 1.7; }
+
+    /* TABELLA */
+    .tabella {
+      width: 100%; border-collapse: separate; border-spacing: 0;
+      font-size: 0.92rem; border-radius: var(--radius-md); overflow: hidden;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+      border: 1px solid rgba(21,101,192,0.2);
+    }
+    .tabella thead tr {
+      background: linear-gradient(135deg, var(--azzurro) 0%, #0D47A1 100%);
+      color: var(--bianco);
+    }
+    .tabella th {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.7rem; letter-spacing: 3px; text-transform: uppercase;
+      padding: 16px 20px; text-align: left; font-weight: 600;
+    }
+    .tabella td {
+      padding: 14px 20px;
+      border-bottom: 1px solid rgba(21,101,192,0.1);
+      color: var(--grigio-testo); vertical-align: middle;
+    }
+    .tabella tbody tr { background: var(--blu-card); transition: background 0.3s; }
+    .tabella tbody tr:nth-child(even) { background: rgba(21,101,192,0.05); }
+    .tabella tbody tr:hover { background: rgba(30,136,229,0.12); }
+
+    .n-maglia {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--azzurro-vivo); color: var(--bianco);
+      width: 32px; height: 32px; border-radius: 50%;
+      font-weight: 700; font-size: 0.78rem; font-family: 'Bebas Neue', sans-serif;
+    }
+    .pos {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(21,101,192,0.3); border: 1px solid rgba(21,101,192,0.4);
+      color: var(--bianco); width: 34px; height: 34px; border-radius: 50%;
+      font-weight: 700; font-size: 0.8rem; font-family: 'Barlow Condensed', sans-serif;
+    }
+    .pos.oro { background: rgba(245,166,35,0.2); border-color: var(--oro); color: var(--oro-chiaro); }
+
+    /* TIMELINE */
+    .timeline { list-style: none; padding: 0; position: relative; margin: 8px 0; }
+    .timeline::before {
+      content: ""; position: absolute;
+      left: 17px; top: 8px; bottom: 8px; width: 1px;
+      background: linear-gradient(to bottom, var(--azzurro-vivo), var(--azzurro) 70%, transparent);
+    }
+    .timeline li {
+      padding: 14px 16px 14px 56px; position: relative;
+      margin-bottom: 2px; border-radius: var(--radius-md);
+      transition: background 0.3s; color: var(--grigio-testo);
+      font-size: 0.95rem; line-height: 1.65;
+    }
+    .timeline li:hover { background: rgba(21,101,192,0.09); }
+    .timeline li::before {
+      content: ""; position: absolute; left: 10px; top: 20px;
+      width: 16px; height: 16px; border-radius: 50%;
+      background: var(--azzurro-vivo); border: 2px solid var(--blu);
+      box-shadow: 0 0 0 2px var(--azzurro-vivo), 0 0 12px var(--glow-azzurro);
+    }
+    .anno {
+      font-family: 'Bebas Neue', sans-serif; color: var(--azzurro-glow);
+      font-size: 1rem; letter-spacing: 2px; margin-right: 8px;
+    }
+    .club {
+      font-weight: 700; color: var(--bianco); margin-right: 8px;
+      font-family: 'Barlow Condensed', sans-serif; font-size: 1rem;
+    }
+
+    /* HERO LEGGENDA */
+    .hero-leggenda {
+      background: linear-gradient(135deg, #060d1a 0%, var(--azzurro) 100%);
+      border-radius: 20px; padding: 40px 36px; margin-bottom: 40px;
+      display: flex; align-items: center; gap: 32px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 60px rgba(21,101,192,0.2);
+      position: relative; overflow: hidden;
+      border: 1px solid rgba(245,166,35,0.15);
+    }
+    .hero-leggenda::before {
+      content: ""; position: absolute; inset: 0;
+      background: repeating-linear-gradient(-55deg, transparent, transparent 35px, rgba(255,255,255,0.02) 35px, rgba(255,255,255,0.02) 36px);
+    }
+    .hero-leggenda > * { position: relative; z-index: 1; }
+    .emoji-grande { font-size: 5rem; flex-shrink: 0; }
+    .hero-leggenda h2 {
+      font-family: 'Bebas Neue', sans-serif; font-size: 3rem;
+      color: var(--oro-chiaro); letter-spacing: 4px; margin-bottom: 6px; line-height: 1;
+      text-shadow: 0 0 30px rgba(245,166,35,0.3);
+    }
+    .soprannome {
+      font-size: 0.68rem; opacity: 0.6;
+      letter-spacing: 4px; text-transform: uppercase;
+      font-family: 'Barlow Condensed', sans-serif; margin-bottom: 8px;
+    }
+
+    /* LAYOUT GIOCATORE */
+    .layout-giocatore { display: flex; gap: 36px; align-items: flex-start; margin-bottom: 32px; }
+    .foto-giocatore { flex-shrink: 0; width: 240px; position: relative; }
+    .foto-giocatore img {
+      width: 100%; border-radius: var(--radius-lg); display: block;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+      transition: transform 0.4s, box-shadow 0.4s;
+      border: 1px solid rgba(245,166,35,0.2);
+    }
+    .foto-giocatore img:hover {
+      transform: scale(1.03) rotate(-0.5deg);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.7), 0 0 40px var(--ombra-oro);
+    }
+    .foto-giocatore figcaption {
+      font-size: 0.68rem; color: var(--grigio-chiaro);
+      margin-top: 10px; text-align: center; font-style: italic; opacity: 0.7;
+    }
+    .testo-giocatore { flex: 1; min-width: 0; }
+
+    /* FOTO CENTRATA */
+    .foto-centrata { margin: 36px auto; text-align: center; max-width: 680px; }
+    .foto-centrata img {
+      width: 100%; border-radius: var(--radius-lg);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(21,101,192,0.2);
+      display: block; transition: transform 0.4s;
+    }
+    .foto-centrata img:hover { transform: scale(1.015); }
+    .foto-centrata figcaption {
+      font-size: 0.72rem; color: var(--grigio-chiaro);
+      margin-top: 12px; font-style: italic; opacity: 0.6;
+    }
+
+    /* FOTO STORICA */
+    .foto-storica {
+      border-radius: var(--radius-md); overflow: hidden; margin: 28px 0;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+      border: 1px solid rgba(21,101,192,0.2);
+    }
+    .foto-storica img {
+      width: 100%; display: block;
+      filter: sepia(0.3) brightness(0.9); transition: filter 0.4s;
+    }
+    .foto-storica:hover img { filter: sepia(0) brightness(1); }
+    .foto-storica figcaption {
+      background: rgba(6,13,26,0.9); color: var(--grigio-testo);
+      padding: 12px 18px; font-size: 0.75rem; font-style: italic;
+      border-top: 1px solid rgba(21,101,192,0.2);
+    }
+
+    /* GALLERIA */
+    .gallery-grid {
+      display: grid; grid-template-columns: 2fr 1fr;
+      gap: 16px; margin: 32px 0;
+      border-radius: var(--radius-lg); overflow: hidden;
+    }
+    .gallery-grid .gallery-main { grid-row: span 2; }
+    .gallery-grid img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: transform 0.5s, filter 0.4s;
+    }
+    .gallery-grid img:hover { transform: scale(1.03); filter: brightness(1.12); }
+
+    /* SECTION DIVIDER */
+    .section-divider { display: flex; align-items: center; gap: 16px; margin: 40px 0 28px; }
+    .section-divider::before, .section-divider::after {
+      content: ""; flex: 1; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(21,101,192,0.3), transparent);
+    }
+    .section-divider span {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.65rem; letter-spacing: 4px;
+      text-transform: uppercase; color: var(--grigio-chiaro);
+    }
+
+    /* NAV CARDS */
+    .nav-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; }
+    .nav-card {
+      background: var(--blu-card); border: 1px solid rgba(21,101,192,0.2);
+      border-radius: var(--radius-md); padding: 24px 20px;
+      text-decoration: none; display: flex; flex-direction: column; gap: 6px;
+      transition: all 0.3s; position: relative; overflow: hidden; cursor: pointer;
+    }
+    .nav-card::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--azzurro-vivo), var(--azzurro-glow));
+      transform: scaleX(0); transform-origin: left; transition: transform 0.3s;
+    }
+    .nav-card:hover::before { transform: scaleX(1); }
+    .nav-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(30,136,229,0.4);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.3), 0 0 25px var(--glow-azzurro);
+    }
+    .nav-card .emoji { font-size: 1.8rem; margin-bottom: 4px; }
+    .nav-card .nav-title {
+      font-family: 'Barlow Condensed', sans-serif; font-size: 1.1rem; font-weight: 700;
+      color: var(--bianco); letter-spacing: 1px; text-transform: uppercase;
+    }
+    .nav-card .nav-desc { font-size: 0.78rem; color: var(--grigio-chiaro); line-height: 1.5; margin: 0; }
+
+    /* FOOTER */
+    footer {
+      background: #060d1a; color: rgba(255,255,255,0.3);
+      text-align: center; padding: 32px 24px;
+      font-size: 0.78rem; letter-spacing: 1.5px;
+      border-top: 1px solid rgba(245,166,35,0.15);
+      position: relative; z-index: 1; line-height: 2;
+    }
+    footer::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(21,101,192,0.4), rgba(245,166,35,0.3), rgba(21,101,192,0.4), transparent);
+    }
+    footer strong { color: var(--oro); }
+
+    /* PULSANTE TORNA SU */
+    #back-to-top {
+      position: fixed; bottom: 28px; right: 28px;
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, var(--azzurro-vivo), var(--azzurro));
+      color: var(--bianco); border: none; border-radius: 50%;
+      cursor: pointer; font-size: 1.2rem;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4), 0 0 20px var(--glow-azzurro);
+      opacity: 0; transform: translateY(12px);
+      transition: opacity 0.3s, transform 0.3s;
+      z-index: 500; pointer-events: none; font-weight: bold;
+    }
+    #back-to-top.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    #back-to-top:hover { transform: translateY(-3px); }
+
+    /* ========================
+       QUIZ
+       ======================== */
+    .quiz-wrap { max-width: 680px; margin: 0 auto; }
+    .quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+    .quiz-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase; color: var(--grigio-chiaro);
+    }
+    .quiz-score {
+      background: rgba(245,166,35,0.15); border: 1px solid rgba(245,166,35,0.3);
+      color: var(--oro-chiaro); border-radius: 20px;
+      padding: 4px 16px; font-size: 0.78rem;
+      font-family: 'Barlow Condensed', sans-serif; font-weight: 600; letter-spacing: 1px;
+    }
+    .quiz-progress-bar {
+      height: 4px; background: rgba(21,101,192,0.2); border-radius: 4; margin-bottom: 32px; overflow: hidden;
+    }
+    .quiz-progress-fill {
+      height: 100%; border-radius: 4;
+      background: linear-gradient(90deg, var(--azzurro-vivo), var(--oro));
+      transition: width 0.4s ease;
+    }
+    .quiz-question {
+      background: linear-gradient(135deg, var(--blu-card) 0%, rgba(21,101,192,0.1) 100%);
+      border: 1px solid rgba(21,101,192,0.25);
+      border-radius: 16px; padding: 28px 32px; margin-bottom: 24px;
+      position: relative; overflow: hidden;
+    }
+    .quiz-question::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--azzurro-vivo), var(--oro));
+    }
+    .quiz-question p {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.35rem; font-weight: 700;
+      color: var(--bianco); margin: 0; line-height: 1.4; max-width: 100%;
+    }
+    .quiz-options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; }
+    .quiz-btn {
+      background: var(--blu-card); border: 1px solid rgba(21,101,192,0.2);
+      border-radius: 12px; padding: 16px 22px; cursor: pointer; text-align: left;
+      color: var(--grigio-testo); font-size: 1rem;
+      font-family: 'Barlow', sans-serif; font-weight: 400;
+      display: flex; align-items: center; gap: 14; transition: all 0.2s; outline: none;
+      width: 100%;
+    }
+    .quiz-btn:hover:not(:disabled) { border-color: rgba(30,136,229,0.4); color: var(--bianco); }
+    .quiz-btn.correct { background: rgba(46,160,67,0.2); border-color: rgba(46,160,67,0.6); color: #7ee787; }
+    .quiz-btn.wrong   { background: rgba(200,40,40,0.18); border-color: rgba(200,40,40,0.5); color: #ff8080; }
+    .quiz-btn:disabled { cursor: default; }
+    .quiz-letter {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+      background: rgba(21,101,192,0.3); border: 1px solid rgba(21,101,192,0.4);
+      font-family: 'Bebas Neue', sans-serif; font-size: 0.9rem; letter-spacing: 1px;
+      color: var(--azzurro-glow); margin-right: 10px;
+    }
+    .quiz-explanation {
+      background: rgba(21,101,192,0.1); border: 1px solid rgba(21,101,192,0.25);
+      border-left: 3px solid var(--azzurro-vivo);
+      border-radius: 0 12px 12px 0; padding: 16px 22px;
+      margin-bottom: 24px; font-size: 0.92rem;
+      color: var(--grigio-testo); line-height: 1.7;
+      animation: fadeUp 0.3s ease;
+    }
+    .quiz-next {
+      background: linear-gradient(135deg, var(--azzurro-vivo), var(--azzurro));
+      color: var(--bianco); border: none; border-radius: 12px;
+      padding: 14px 36px; font-size: 1rem; font-weight: 700;
+      font-family: 'Barlow Condensed', sans-serif; letter-spacing: 2px;
+      text-transform: uppercase; cursor: pointer;
+      box-shadow: 0 4px 20px rgba(21,101,192,0.4);
+      transition: all 0.2s; width: 100%;
+    }
+    .quiz-result {
+      max-width: 600px; margin: 0 auto; text-align: center;
+    }
+    .quiz-result-box {
+      background: linear-gradient(135deg, var(--blu-card) 0%, rgba(21,101,192,0.15) 100%);
+      border: 1px solid rgba(245,166,35,0.25);
+      border-radius: 20px; padding: 48px 36px;
+      position: relative; overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
+    .quiz-result-box::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--azzurro-vivo), var(--oro));
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 700px) {
+      header { padding: 44px 20px 36px; }
+      header h1 { font-size: 2.8rem; }
+      .griglia-2 { grid-template-columns: 1fr; }
+      .nav-cards { grid-template-columns: 1fr 1fr; }
+      .hero-leggenda { flex-direction: column; text-align: center; padding: 28px 24px; gap: 20px; }
+      main { padding: 40px 18px 70px; }
+      nav a { padding: 12px 10px; font-size: 0.68rem; letter-spacing: 1.5px; }
+      .gallery-grid { grid-template-columns: 1fr; }
+      .nav-cards { grid-template-columns: 1fr; }
+      .layout-giocatore { flex-direction: column; }
+      .foto-giocatore { width: 100%; }
+      h2.titolo-sezione { font-size: 2rem; }
+    }
+    @media (max-width: 480px) {
+      nav a { padding: 10px 8px; font-size: 0.62rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra avanzamento scroll -->
+  <div id="scroll-bar"></div>
+
+  <!-- ======================== HEADER ======================== -->
+  <header>
+    <div class="header-deco"></div>
+    <div class="header-inner">
+      <div class="badge">Gjuliano Nikolli &amp; Michele Dalogli · Classe 2^N</div>
+      <h1><span class="leone">🦁</span>Brescia <span class="gold">Calcio</span></h1>
+      <p class="sottotitolo">Le Rondinelle &nbsp;·&nbsp; Fondato nel 1911 &nbsp;·&nbsp; Brescia, Lombardia</p>
+    </div>
+  </header>
+
+  <!-- ======================== NAVIGAZIONE ======================== -->
+  <nav>
+    <a onclick="showPage('home')"        class="active" id="nav-home">🏠 Home</a>
+    <a onclick="showPage('storia')"      id="nav-storia">📜 Storia</a>
+    <a onclick="showPage('rosa')"        id="nav-rosa">👕 Rosa</a>
+    <a onclick="showPage('classifiche')" id="nav-classifiche">📊 Classifiche</a>
+    <a onclick="showPage('titoli')"      id="nav-titoli">🏆 Titoli</a>
+    <a onclick="showPage('baggio')"      id="nav-baggio">⚽ Baggio</a>
+    <a onclick="showPage('pirlo')"       id="nav-pirlo">🎯 Pirlo</a>
+    <a onclick="showPage('quiz')"        id="nav-quiz">🧠 Quiz</a>
+  </nav>
+
+  <!-- ======================== MAIN ======================== -->
+  <main>
+
+    <!-- ===== PAGINA HOME ===== -->
+    <section id="page-home" class="page active">
+      <h2 class="titolo-sezione">🏠 Benvenuto nel sito del Brescia Calcio</h2>
+
+      <div class="gallery-grid">
+        <div class="gallery-main">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Brescia_Calcio_2019%E2%80%9320.jpg/800px-Brescia_Calcio_2019%E2%80%9320.jpg"
+               alt="Brescia Calcio — squadra" style="height:340px;" />
+        </div>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Brescia_-_Stadio_Mario_Rigamonti_%28cropped%29.jpg/800px-Brescia_-_Stadio_Mario_Rigamonti_%28cropped%29.jpg"
+             alt="Stadio Rigamonti" style="height:162px;" />
+        <img src="https://upload.wikimedia.org/wikipedia/en/thumb/3/37/Brescia_Calcio_badge.svg/200px-Brescia_Calcio_badge.svg.png"
+             alt="Stemma Brescia Calcio" style="height:162px;object-fit:contain;background:var(--blu-card);padding:20px;" />
+      </div>
+
+      <p>
+        Questo sito è un progetto scolastico dedicato al <span class="ev">Brescia Calcio</span>,
+        una delle squadre più storiche del calcio italiano, fondata nel
+        <span class="ev">1911</span> nella città lombarda di Brescia.
+        Qui troverai la storia del club, la rosa attuale, le classifiche nei campionati
+        di Serie A, i titoli vinti e le pagine dedicate alle due grandi leggende:
+        <span class="ev">Roberto Baggio</span> e <span class="ev">Andrea Pirlo</span>.
+      </p>
+
+      <div class="griglia-2" style="margin-top:28px;margin-bottom:36px;">
+        <div class="stat-box"><div class="numero">1911</div><div class="etichetta">Anno di fondazione<br>del Foot Ball Club Brescia</div></div>
+        <div class="stat-box"><div class="numero">23</div><div class="etichetta">Stagioni disputate<br>in Serie A nella storia</div></div>
+        <div class="stat-box"><div class="numero">4</div><div class="etichetta">Campionati di Serie B<br>vinti in totale</div></div>
+        <div class="stat-box"><div class="numero">2001</div><div class="etichetta">Miglior piazzamento in A:<br>8° posto — Stagione 2000–01</div></div>
+      </div>
+
+      <div class="info-box">
+        🏙️ <strong>Città:</strong> Brescia, Lombardia &nbsp;·&nbsp;
+        🏟️ <strong>Stadio:</strong> Mario Rigamonti &nbsp;·&nbsp;
+        🎽 <strong>Colori:</strong> Azzurro e Bianco &nbsp;·&nbsp;
+        🐦 <strong>Soprannome:</strong> Le Rondinelle
+      </div>
+
+      <div class="section-divider"><span>Esplora il sito</span></div>
+
+      <div class="nav-cards">
+        <div class="nav-card" onclick="showPage('storia')"><div class="emoji">📜</div><div class="nav-title">Storia</div><p class="nav-desc">Dalla fondazione del 1911 ai giorni nostri</p></div>
+        <div class="nav-card" onclick="showPage('rosa')"><div class="emoji">👕</div><div class="nav-title">Rosa</div><p class="nav-desc">I giocatori e i record storici</p></div>
+        <div class="nav-card" onclick="showPage('classifiche')"><div class="emoji">📊</div><div class="nav-title">Classifiche</div><p class="nav-desc">23 stagioni di Serie A</p></div>
+        <div class="nav-card" onclick="showPage('titoli')"><div class="emoji">🏆</div><div class="nav-title">Titoli</div><p class="nav-desc">Trofei e riconoscimenti</p></div>
+        <div class="nav-card" onclick="showPage('baggio')"><div class="emoji">⚽</div><div class="nav-title">Roberto Baggio</div><p class="nav-desc">Il Divin Codino al Brescia (2000–2004)</p></div>
+        <div class="nav-card" onclick="showPage('pirlo')"><div class="emoji">🎯</div><div class="nav-title">Andrea Pirlo</div><p class="nav-desc">Il Maestro nato in provincia di Brescia</p></div>
+        <div class="nav-card" onclick="showPage('quiz')"><div class="emoji">🧠</div><div class="nav-title">Quiz</div><p class="nav-desc">Metti alla prova le tue conoscenze!</p></div>
+      </div>
+    </section>
+
+    <!-- ===== PAGINA STORIA ===== -->
+    <section id="page-storia" class="page">
+      <h2 class="titolo-sezione">📜 La Storia del Brescia Calcio</h2>
+
+      <div class="gallery-grid" style="grid-template-columns:1fr 1fr;margin-bottom:32px;">
+        <figure class="foto-storica" style="margin:0;">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Brescia_-_Stadio_Mario_Rigamonti_%28cropped%29.jpg/800px-Brescia_-_Stadio_Mario_Rigamonti_%28cropped%29.jpg"
+               alt="Stadio Rigamonti" />
+          <figcaption>Stadio Mario Rigamonti — casa delle Rondinelle dal 1959</figcaption>
+        </figure>
+        <div style="background:var(--blu-card);border:1px solid rgba(21,101,192,0.2);border-radius:14px;display:flex;align-items:center;justify-content:center;padding:32px;">
+          <img src="https://upload.wikimedia.org/wikipedia/en/thumb/3/37/Brescia_Calcio_badge.svg/200px-Brescia_Calcio_badge.svg.png"
+               alt="Stemma BSFC" style="width:100%;max-width:180px;object-fit:contain;" />
+        </div>
+      </div>
+
+      <h3 class="h3-sezione">🗓️ Le origini (1907–1911)</h3>
+      <p>
+        La storia del calcio a Brescia comincia nel <span class="ev">1907</span>, quando alcuni operai inglesi
+        portarono in città il gioco del pallone. Ben presto i ragazzi bresciani si appassionarono
+        e nacquero le prime squadre cittadine: la <em>Forti e Liberi</em>, poi la <em>Victoria</em>,
+        l'<em>Unione Sportiva Bresciana</em> e il <em>Gimnasium</em>.
+      </p>
+      <p>
+        Il <span class="ev">17 luglio 1911</span>, le tre società si fusero all'albergo Panteo di
+        via Gabriele Rosa, dando vita al <span class="ev">Foot Ball Club Brescia</span>
+        sotto la guida di Franco Apollonio. I primi colori sociali erano arancione e blu,
+        poi dal 1914–15 il club adottò i colori della città: <span class="ev">azzurro e bianco</span>.
+      </p>
+
+      <div class="info-box">
+        📅 <strong>17 luglio 1911</strong> — Fondazione del Foot Ball Club Brescia<br>
+        🏙️ Sede: albergo Panteo, via Gabriele Rosa, Brescia<br>
+        👤 Fondatore: Franco Apollonio
+      </div>
+
+      <figure class="foto-centrata">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Brescia_veduta.jpg/800px-Brescia_veduta.jpg"
+             alt="Panorama di Brescia" />
+        <figcaption>Panorama di Brescia — La città delle Rondinelle, Lombardia</figcaption>
+      </figure>
+
+      <h3 class="h3-sezione">⚽ I primi anni in Serie A (1929–1945)</h3>
+      <p>
+        Nella stagione <span class="ev">1929–1930</span>, il Brescia partecipò per la prima volta
+        al campionato di Serie A a girone unico, classificandosi al nono posto.
+        Nel <span class="ev">1931–32</span> la squadra arrivò penultima e subì la sua prima retrocessione in Serie B,
+        dalla quale però risalì immediatamente.
+      </p>
+
+      <h3 class="h3-sezione">📅 Linea del tempo dei momenti principali</h3>
+      <ul class="timeline">
+        <li><span class="anno">1911</span><span class="club">Fondazione</span>Nasce il Foot Ball Club Brescia dalla fusione di tre società cittadine.</li>
+        <li><span class="anno">1929</span><span class="club">Prima Serie A</span>Esordio in Serie A a girone unico: il Brescia termina al 9° posto.</li>
+        <li><span class="anno">1964–65</span><span class="club">Primo titolo Serie B</span>Vince il campionato di Serie B e torna in massima serie dopo 18 anni.</li>
+        <li><span class="anno">1991–92</span><span class="club">Secondo titolo Serie B</span>Conquista la Serie B per la seconda volta.</li>
+        <li><span class="anno">1994</span><span class="club">🏆 Coppa Anglo-Italiana</span>Unico trofeo internazionale: batte il Notts County in finale.</li>
+        <li><span class="anno">1996–97</span><span class="club">Terzo titolo Serie B</span>Torna in Serie A vincendo nuovamente la Serie B.</li>
+        <li><span class="anno" style="color:var(--oro);">2000–2004</span><span class="club" style="color:var(--oro-chiaro);">L'era Baggio</span>Roberto Baggio veste la maglia azzurra: il Brescia raggiunge il suo miglior piazzamento in A (8° nel 2001).</li>
+        <li><span class="anno">2018–19</span><span class="club">Quarto titolo Serie B</span>Con Massimo Cellino presidente, le Rondinelle vincono la Serie B per la quarta volta.</li>
+        <li><span class="anno">2025</span><span class="club">Fine di un'era</span>A seguito di problemi amministrativi, il Brescia Calcio viene escluso dai campionati professionistici.</li>
+      </ul>
+
+      <h3 class="h3-sezione">🎽 La maglia e i simboli</h3>
+      <p>
+        La maglia ufficiale è <span class="ev">azzurra</span> con una caratteristica
+        <span class="ev">"V" bianca</span> sul petto. Lo stadio di casa è il
+        <span class="ev">Mario Rigamonti</span>, con una capienza di circa
+        <span class="ev">27.500</span> posti. Il soprannome è <span class="ev">"Le Rondinelle"</span>.
+      </p>
+      <div class="info-box">
+        🏟️ <strong>Stadio:</strong> Mario Rigamonti, Brescia (27.547 posti)<br>
+        🎽 <strong>Colori:</strong> Azzurro e Bianco con V bianca sul petto<br>
+        🦁 <strong>Simbolo:</strong> La Leonessa — simbolo della città di Brescia<br>
+        🐦 <strong>Soprannome:</strong> Le Rondinelle
+      </div>
+    </section>
+
+    <!-- ===== PAGINA ROSA ===== -->
+    <section id="page-rosa" class="page">
+      <h2 class="titolo-sezione">👕 La Rosa Storica del Brescia</h2>
+      <p>
+        Il Brescia Calcio ha avuto nella sua storia alcuni giocatori straordinari.
+        Qui di seguito trovi la rosa della stagione <span class="ev">2000–2001</span>,
+        che vide il Brescia raggiungere l'8° posto in Serie A con Roberto Baggio e Andrea Pirlo.
+      </p>
+      <div class="info-box">
+        🎽 <strong>Stagione di riferimento:</strong> 2000–2001 (miglior stagione in Serie A)<br>
+        👨‍💼 <strong>Allenatore:</strong> Carlo Mazzone<br>
+        🏆 <strong>Risultato:</strong> 8° posto in Serie A · Qualificazione Coppa Intertoto UEFA
+      </div>
+
+      <h3 class="h3-sezione">👥 Rosa 2000–2001 (Principali Giocatori)</h3>
+      <table class="tabella">
+        <thead>
+          <tr><th>#</th><th>Giocatore</th><th>Ruolo</th><th>Nazionalità</th><th>Note</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="n-maglia">1</span></td><td><strong style="color:var(--bianco);">Giovanni Breviglieri</strong></td><td>Portiere</td><td>🇮🇹 Italia</td><td>Portiere titolare della stagione</td></tr>
+          <tr><td><span class="n-maglia">4</span></td><td><strong style="color:var(--bianco);">Pep Guardiola</strong></td><td>Centrocampista</td><td>🇪🇸 Spagna</td><td>Futuro allenatore del Manchester City</td></tr>
+          <tr><td><span class="n-maglia">5</span></td><td><strong style="color:var(--bianco);">Luca Ariatti</strong></td><td>Difensore</td><td>🇮🇹 Italia</td><td>Capitano della difesa</td></tr>
+          <tr><td><span class="n-maglia">8</span></td><td><strong style="color:var(--bianco);">Andrea Pirlo</strong></td><td>Regista</td><td>🇮🇹 Italia</td><td>In prestito dall'Inter — Qui nasce il suo ruolo da regista</td></tr>
+          <tr><td><span class="n-maglia">9</span></td><td><strong style="color:var(--bianco);">Dario Hübner</strong></td><td>Attaccante</td><td>🇮🇹 Italia</td><td>Capocannoniere Serie A 2001–02 con 24 gol</td></tr>
+          <tr style="background:rgba(245,166,35,0.08);"><td><span class="n-maglia" style="background:var(--oro);color:var(--blu);">10</span></td><td><strong style="color:var(--oro-chiaro);">Roberto Baggio ⭐</strong></td><td>Trequartista</td><td>🇮🇹 Italia</td><td>Il Divin Codino — Maglia n.10 ritirata in suo onore</td></tr>
+          <tr><td><span class="n-maglia">11</span></td><td><strong style="color:var(--bianco);">Toni Brogno</strong></td><td>Ala</td><td>🇧🇪 Belgio</td><td>Esterno offensivo di qualità</td></tr>
+          <tr><td><span class="n-maglia">17</span></td><td><strong style="color:var(--bianco);">Cristiano Lucarelli</strong></td><td>Attaccante</td><td>🇮🇹 Italia</td><td>Bomber della stagione</td></tr>
+        </tbody>
+      </table>
+
+      <div class="info-box" style="margin-top:28px;">
+        💡 <strong>Curiosità:</strong> In quella stagione 2000–2001 al Brescia giocavano contemporaneamente
+        <strong>Roberto Baggio</strong>, <strong>Andrea Pirlo</strong> e <strong>Pep Guardiola</strong>.
+        Una squadra leggendaria!
+      </div>
+
+      <h3 class="h3-sezione">🌟 Le Leggende delle Rondinelle</h3>
+      <div class="griglia-2">
+        <div class="card"><h3>Roberto Baggio ⚽</h3><div class="ruolo">Il Divin Codino — 2000–2004</div><p>101 presenze, 46 gol con il Brescia. Pallone d'Oro 1993. La maglia n.10 è stata ritirata per sempre in suo onore.</p></div>
+        <div class="card"><h3>Andrea Pirlo 🎯</h3><div class="ruolo">Il Maestro — 1992–2001</div><p>Nato a Flero (BS). Nelle giovanili del Brescia, poi al prestito 2000–01 dove trovò il suo ruolo da regista. Campione del Mondo 2006.</p></div>
+        <div class="card"><h3>Dario Hübner 🏆</h3><div class="ruolo">Il Bomber — 2001–2002</div><p>Capocannoniere della Serie A nella stagione 2001–02 con 24 gol. Un record straordinario per un calciatore del Brescia.</p></div>
+        <div class="card"><h3>Pep Guardiola 🧠</h3><div class="ruolo">Il Filosofo — 2001–2002</div><p>Giocò una stagione al Brescia prima di ritirarsi. Ora è uno dei più grandi allenatori della storia.</p></div>
+      </div>
+    </section>
+
+    <!-- ===== PAGINA CLASSIFICHE ===== -->
+    <section id="page-classifiche" class="page">
+      <h2 class="titolo-sezione">📊 Il Brescia in Serie A</h2>
+      <p>
+        Il Brescia Calcio ha disputato in totale <span class="ev">23 stagioni</span> nel massimo
+        campionato italiano. Il miglior risultato storico è stato l'<span class="ev">8° posto</span>
+        nella stagione <span class="ev">2000–2001</span>.
+      </p>
+      <div class="griglia-2" style="margin-bottom:32px;">
+        <div class="stat-box"><div class="numero">8°</div><div class="etichetta">Miglior piazzamento<br>Stagione 2000–2001</div></div>
+        <div class="stat-box"><div class="numero">23</div><div class="etichetta">Stagioni totali<br>disputate in Serie A</div></div>
+      </div>
+      <div class="info-box">
+        🏅 <strong>Miglior piazzamento in Serie A:</strong> 8° posto — Stagione 2000–2001<br>
+        📆 <strong>Prima partecipazione alla Serie A:</strong> 1929–1930 (9° posto)<br>
+        🔢 <strong>Totale stagioni in Serie A:</strong> 23
+      </div>
+      <h3 class="h3-sezione">📋 Tutte le Stagioni in Serie A</h3>
+      <table class="tabella">
+        <thead><tr><th>Stagione</th><th>Pos. Finale</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td>1929–1930</td><td><span class="pos">9°</span></td><td>Prima stagione assoluta in Serie A a girone unico</td></tr>
+          <tr><td>1930–1931</td><td><span class="pos">9°</span></td><td>Confermata la posizione di metà classifica</td></tr>
+          <tr><td>1931–1932</td><td><span class="pos">17°</span></td><td>Prima retrocessione della storia</td></tr>
+          <tr><td>1933–1934</td><td><span class="pos">12°</span></td><td>Ritorno immediato in Serie A</td></tr>
+          <tr><td>1934–1935</td><td><span class="pos">10°</span></td><td>Stagione di media classifica</td></tr>
+          <tr><td>1935–1936</td><td><span class="pos">16°</span></td><td>Retrocessione</td></tr>
+          <tr><td>1946–1947</td><td><span class="pos">13°</span></td><td>Prima stagione dopo la Seconda Guerra Mondiale</td></tr>
+          <tr><td>1965–1966</td><td><span class="pos">12°</span></td><td>Ritorno in A dopo 18 anni</td></tr>
+          <tr><td>1966–1967</td><td><span class="pos">13°</span></td><td>Anno della vittoria della Coppa dell'Amicizia</td></tr>
+          <tr><td>1967–1968</td><td><span class="pos">15°</span></td><td>Retrocessione al termine della stagione</td></tr>
+          <tr><td>1969–1970</td><td><span class="pos">17°</span></td><td>Breve ritorno in A, nuovamente retrocessi</td></tr>
+          <tr><td>1980–1981</td><td><span class="pos">14°</span></td><td>Ritorno in A con Luigi Simoni in panchina</td></tr>
+          <tr><td>1986–1987</td><td><span class="pos">16°</span></td><td>Stagione difficile, retrocessione</td></tr>
+          <tr><td>1992–1993</td><td><span class="pos">14°</span></td><td>Primo anno degli anni '90 in Serie A</td></tr>
+          <tr><td>1994–1995</td><td><span class="pos">13°</span></td><td>Stagione di salvezza tranquilla</td></tr>
+          <tr><td>1997–1998</td><td><span class="pos">16°</span></td><td>Retrocessione</td></tr>
+          <tr style="background:rgba(245,166,35,0.08);"><td><strong style="color:var(--oro-chiaro);">2000–2001</strong></td><td><span class="pos oro">8°</span></td><td><strong style="color:var(--oro-chiaro);">⭐ Miglior piazzamento — Qualificazione Coppa Intertoto</strong></td></tr>
+          <tr style="background:rgba(245,166,35,0.04);"><td>2001–2002</td><td><span class="pos">11°</span></td><td>Hubner capocannoniere con 24 gol</td></tr>
+          <tr style="background:rgba(245,166,35,0.04);"><td>2002–2003</td><td><span class="pos">14°</span></td><td>Salvezza con Baggio protagonista</td></tr>
+          <tr style="background:rgba(245,166,35,0.04);"><td>2003–2004</td><td><span class="pos">15°</span></td><td>Ultima stagione di Roberto Baggio in carriera</td></tr>
+          <tr><td>2004–2005</td><td><span class="pos">18°</span></td><td>Retrocessione dopo l'addio di Baggio</td></tr>
+          <tr><td>2010–2011</td><td><span class="pos">16°</span></td><td>Ultimo ritorno in Serie A finora</td></tr>
+          <tr><td>2019–2020</td><td><span class="pos">20°</span></td><td>Ultima stagione in Serie A — Retrocessione all'ultimo posto</td></tr>
+        </tbody>
+      </table>
+      <div class="info-box" style="margin-top:28px;">
+        💡 <strong>Lo sapevi?</strong> Il Brescia detiene il record di partecipazioni totali e consecutive
+        ai campionati di <strong>Serie B</strong> nella storia del calcio italiano.
+      </div>
+    </section>
+
+    <!-- ===== PAGINA TITOLI ===== -->
+    <section id="page-titoli" class="page">
+      <h2 class="titolo-sezione">🏆 I Titoli e i Trofei del Brescia</h2>
+      <p>
+        Nella sua lunga storia, il <span class="ev">Brescia Calcio</span> ha conquistato diversi titoli
+        nazionali e internazionali. Anche se il club non ha mai vinto lo Scudetto di Serie A,
+        ha saputo eccellere nella Serie B e ha conquistato l'unico trofeo internazionale nel <span class="ev">1994</span>.
+      </p>
+      <h3 class="h3-sezione">🌍 Titoli Internazionali</h3>
+      <div class="card" style="border-top:2px solid var(--oro);margin-bottom:20px;">
+        <h3>🏆 Coppa Anglo-Italiana — 1994</h3>
+        <div class="ruolo">Unico trofeo internazionale del Brescia</div>
+        <p>Il <span class="ev">16 marzo 1994</span> il Brescia Calcio conquista la <span class="ev">Coppa Anglo-Italiana</span> battendo in finale il <strong style="color:var(--bianco);">Notts County</strong>. È l'unico trofeo internazionale ufficiale nella storia del Brescia.</p>
+      </div>
+      <div class="card" style="margin-bottom:20px;">
+        <h3>🌐 Coppa dell'Amicizia — 1967</h3>
+        <div class="ruolo">Trofeo amichevole internazionale</div>
+        <p>Nel <span class="ev">1967</span>, il Brescia vince la Coppa dell'Amicizia, un torneo internazionale amichevole.</p>
+      </div>
+      <div class="info-box">
+        🏅 <strong>Finale Coppa Intertoto UEFA — 2001:</strong> grazie all'8° posto in Serie A,
+        il Brescia si qualifica per la Coppa Intertoto. Le Rondinelle arrivano fino alla
+        <strong>finale</strong>, dove vengono sconfitte dal <strong>Paris Saint-Germain</strong>.
+      </div>
+      <h3 class="h3-sezione">🇮🇹 Titoli Nazionali</h3>
+      <table class="tabella">
+        <thead><tr><th>Trofeo</th><th>Anno</th><th>Nota</th></tr></thead>
+        <tbody>
+          <tr><td style="color:var(--oro-chiaro);font-weight:600;">🥇 Campionato di Serie B</td><td><strong style="color:var(--bianco);">1964–1965</strong></td><td>Primo titolo — Ritorno in Serie A dopo 18 anni</td></tr>
+          <tr><td style="color:var(--oro-chiaro);font-weight:600;">🥇 Campionato di Serie B</td><td><strong style="color:var(--bianco);">1991–1992</strong></td><td>Secondo titolo di Serie B</td></tr>
+          <tr><td style="color:var(--oro-chiaro);font-weight:600;">🥇 Campionato di Serie B</td><td><strong style="color:var(--bianco);">1996–1997</strong></td><td>Terzo titolo — Ritorno in A dove arriverà Baggio</td></tr>
+          <tr><td style="color:var(--oro-chiaro);font-weight:600;">🥇 Campionato di Serie B</td><td><strong style="color:var(--bianco);">2018–2019</strong></td><td>Quarto titolo — Prima volta premiati con la Coppa Ali della Vittoria</td></tr>
+          <tr><td>🥈 Campionato di Serie C (girone C)</td><td><strong style="color:var(--bianco);">1938–1939</strong></td><td>Risalita dalla Serie C</td></tr>
+          <tr><td>🥈 Campionato di Serie C1 (girone A)</td><td><strong style="color:var(--bianco);">1984–1985</strong></td><td>Risalita sotto la presidenza Baribbi</td></tr>
+        </tbody>
+      </table>
+      <h3 class="h3-sezione">📌 Primati e Record del Club</h3>
+      <div class="griglia-2">
+        <div class="card"><h3>Record di Serie B 📊</h3><div class="ruolo">Primato italiano</div><p>Il Brescia detiene il record nazionale di <strong style="color:var(--bianco);">partecipazioni totali</strong> e <strong style="color:var(--bianco);">consecutive</strong> al campionato di Serie B.</p></div>
+        <div class="card"><h3>Maglia n.10 Ritirata 🔟</h3><div class="ruolo">In onore di Roberto Baggio</div><p>Il <strong style="color:var(--bianco);">numero 10</strong>, indossato da Roberto Baggio, non viene più assegnato a nessun giocatore delle Rondinelle.</p></div>
+        <div class="card"><h3>15° nella tradizione FIGC 🏅</h3><div class="ruolo">Graduatoria nazionale</div><p>Secondo i criteri della FIGC, il Brescia Calcio si trova al <strong style="color:var(--bianco);">15° posto</strong> nella graduatoria della tradizione sportiva italiana.</p></div>
+        <div class="card"><h3>Primavera Campione 🌱</h3><div class="ruolo">Settore giovanile</div><p>Nella stagione <strong style="color:var(--bianco);">1974–1975</strong>, la squadra Primavera del Brescia ha vinto il Campionato Primavera, battendo in finale il Napoli.</p></div>
+      </div>
+    </section>
+
+    <!-- ===== PAGINA BAGGIO ===== -->
+    <section id="page-baggio" class="page">
+      <div class="hero-leggenda">
+        <div class="emoji-grande">⚽</div>
+        <div>
+          <div class="soprannome">Leggenda del Brescia Calcio</div>
+          <h2>Roberto Baggio</h2>
+          <p style="opacity:0.65;font-size:0.88rem;margin:0;font-weight:300;letter-spacing:1.5px;font-family:'Barlow Condensed',sans-serif;">
+            "Il Divin Codino" &nbsp;·&nbsp; Nato il 18 febbraio 1967 a Caldogno (VI) &nbsp;·&nbsp; Attaccante
+          </p>
+        </div>
+      </div>
+      <h2 class="titolo-sezione">⚽ Il Divin Codino</h2>
+      <div class="layout-giocatore">
+        <figure class="foto-giocatore">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Roberto_Baggio_1994_%28cropped%29.jpg/400px-Roberto_Baggio_1994_%28cropped%29.jpg"
+               alt="Roberto Baggio" />
+          <figcaption>Roberto Baggio · Il Divin Codino · n.10 · Brescia Calcio</figcaption>
+        </figure>
+        <div class="testo-giocatore">
+          <p>
+            <span class="ev">Roberto Baggio</span> è considerato uno dei più grandi calciatori italiani di tutti i tempi.
+            Nato il <span class="ev">18 febbraio 1967</span> a Caldogno, in provincia di Vicenza.
+            Dotato di tecnica sopraffina e dribbling ipnotici, Baggio è stato soprannominato il
+            <span class="ev">"Divin Codino"</span>.
+          </p>
+          <div class="info-box" style="margin-top:16px;">
+            📅 <strong>Nato:</strong> 18 febbraio 1967, Caldogno (Vicenza)<br>
+            🎽 <strong>Ruolo:</strong> Attaccante / Trequartista<br>
+            🦁 <strong>Al Brescia:</strong> 2000–2004 · 101 presenze · 46 gol<br>
+            🔟 <strong>Maglia:</strong> n.10 — ritirata per sempre<br>
+            🏅 <strong>Titoli:</strong> Pallone d'Oro 1993 · FIFA World Player 1993
+          </div>
+        </div>
+      </div>
+      <h3 class="h3-sezione" style="font-size:1.4rem;">📅 La Carriera Club per Club</h3>
+      <ul class="timeline">
+        <li><span class="anno">1982–1985</span><span class="club">Lanerossi Vicenza</span>47 presenze, 16 gol. Grave infortunio al ginocchio nel 1985.</li>
+        <li><span class="anno">1985–1990</span><span class="club">Fiorentina</span>Si afferma come uno dei più grandi talenti italiani.</li>
+        <li><span class="anno">1990–1995</span><span class="club">Juventus</span>200 presenze, 115 gol. Vince la Coppa UEFA 1993, lo Scudetto 1995. Conquista il <strong style="color:var(--oro);">Pallone d'Oro 1993</strong>.</li>
+        <li><span class="anno">1995–1997</span><span class="club">Milan</span>67 presenze, 19 gol. Vince lo Scudetto 1995–96.</li>
+        <li><span class="anno">1997–1998</span><span class="club">Bologna</span>Rinascita: 23 gol in 33 partite.</li>
+        <li><span class="anno">1998–2000</span><span class="club">Inter</span>59 presenze, 17 gol.</li>
+        <li><span class="anno" style="color:var(--oro);">2000–2004</span><span class="club" style="color:var(--oro-chiaro);">⭐ Brescia Calcio</span><strong style="color:var(--bianco);">101 presenze, 46 gol.</strong> Chiude la carriera da capitano. Il Brescia ritira per sempre la maglia n.10.</li>
+      </ul>
+      <div class="griglia-2" style="margin-top:36px;">
+        <div class="stat-box"><div class="numero">205</div><div class="etichetta">Gol in Serie A<br>7° marcatore all-time</div></div>
+        <div class="stat-box"><div class="numero">46</div><div class="etichetta">Gol con il Brescia<br>in 101 presenze</div></div>
+        <div class="stat-box"><div class="numero">56</div><div class="etichetta">Presenze in Nazionale<br>27 gol segnati</div></div>
+        <div class="stat-box"><div class="numero">1993</div><div class="etichetta">Anno del Pallone d'Oro<br>e del FIFA World Player</div></div>
+      </div>
+    </section>
+
+    <!-- ===== PAGINA PIRLO ===== -->
+    <section id="page-pirlo" class="page">
+      <div class="hero-leggenda">
+        <div class="emoji-grande">🎯</div>
+        <div>
+          <div class="soprannome">Figlio di Brescia — Il Maestro</div>
+          <h2>Andrea Pirlo</h2>
+          <p style="opacity:0.65;font-size:0.88rem;margin:0;font-weight:300;letter-spacing:1.5px;font-family:'Barlow Condensed',sans-serif;">
+            Nato il 19 maggio 1979 a Flero (BS) &nbsp;·&nbsp; Centrocampista Regista
+          </p>
+        </div>
+      </div>
+      <h2 class="titolo-sezione">🎯 Il Metronomo del Calcio Italiano</h2>
+      <div class="layout-giocatore">
+        <figure class="foto-giocatore">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Andrea_Pirlo_2012.jpg/400px-Andrea_Pirlo_2012.jpg"
+               alt="Andrea Pirlo" />
+          <figcaption>Andrea Pirlo · Il Maestro · Brescia Calcio</figcaption>
+        </figure>
+        <div class="testo-giocatore">
+          <p>
+            <span class="ev">Andrea Pirlo</span> è nato il <span class="ev">19 maggio 1979</span>
+            a <span class="ev">Flero</span>, un piccolo comune in provincia di Brescia.
+            I suoi soprannomi — <span class="ev">"Il Maestro"</span> e <span class="ev">"Il Metronomo"</span> —
+            descrivono il suo stile: elegante, preciso, sempre al posto giusto.
+          </p>
+          <div class="info-box" style="margin-top:16px;">
+            📅 <strong>Nato:</strong> 19 maggio 1979, Flero (Brescia)<br>
+            🎽 <strong>Ruolo:</strong> Centrocampista Regista<br>
+            🦁 <strong>Al Brescia:</strong> Giovanili 1992–1998 · Prestito 2000–2001<br>
+            🌍 <strong>Nazionale:</strong> 116 presenze · 13 gol<br>
+            🏆 <strong>Titoli:</strong> Mondiale 2006 · 5 Scudetti · 2 Champions League
+          </div>
+        </div>
+      </div>
+      <h3 class="h3-sezione" style="font-size:1.4rem;">📅 La Carriera Club per Club</h3>
+      <ul class="timeline">
+        <li><span class="anno" style="color:var(--oro);">1992–1998</span><span class="club" style="color:var(--oro-chiaro);">⭐ Brescia Calcio (Giovanili)</span>Il 21 maggio 1995, a soli 16 anni, esordisce in Serie A: il più giovane della storia del club.</li>
+        <li><span class="anno">1998–1999</span><span class="club">Inter</span>Ceduto per 35 miliardi di lire, ma trova poco spazio.</li>
+        <li><span class="anno">1999–2000</span><span class="club">Reggina (prestito)</span>30 presenze, 6 gol.</li>
+        <li><span class="anno" style="color:var(--oro);">2000–2001</span><span class="club" style="color:var(--oro-chiaro);">⭐ Brescia Calcio (prestito dall'Inter)</span><strong style="color:var(--bianco);">Carlo Mazzone</strong> lo arretra a <strong style="color:var(--bianco);">regista di centrocampo</strong>. Questa mossa cambierà la sua carriera per sempre.</li>
+        <li><span class="anno">2001–2011</span><span class="club">Milan</span><strong style="color:var(--bianco);">401 presenze, 41 gol.</strong> 2 Scudetti, 2 Champions League.</li>
+        <li><span class="anno">2006</span><span class="club">🌍 Campione del Mondo con l'Italia</span>Il vertice della carriera.</li>
+        <li><span class="anno">2011–2015</span><span class="club">Juventus</span>164 presenze, 19 gol. <strong style="color:var(--bianco);">4 Scudetti consecutivi</strong>.</li>
+        <li><span class="anno">2015–2017</span><span class="club">New York City FC (USA)</span>Chiude la carriera da giocatore negli Stati Uniti.</li>
+      </ul>
+      <div class="griglia-2" style="margin-top:36px;">
+        <div class="stat-box"><div class="numero">116</div><div class="etichetta">Presenze in Nazionale<br>4° nella classifica all-time</div></div>
+        <div class="stat-box"><div class="numero">26</div><div class="etichetta">Gol su punizione in Serie A<br>2° nella classifica all-time</div></div>
+        <div class="stat-box"><div class="numero">5</div><div class="etichetta">Scudetti vinti<br>Milan + Juventus</div></div>
+        <div class="stat-box"><div class="numero">2006</div><div class="etichetta">Anno del Titolo Mondiale<br>con la Nazionale Italiana</div></div>
+      </div>
+      <div class="griglia-2" style="margin-top:24px;">
+        <div class="card"><h3>Visione di Gioco 👁️</h3><div class="ruolo">La sua dote principale</div><p>Pirlo leggeva il gioco prima degli altri. I suoi passaggi lunghi smarcavano i compagni con una precisione quasi matematica.</p></div>
+        <div class="card"><h3>Calci Piazzati 🎯</h3><div class="ruolo">Un'arma letale</div><p>Specialista assoluto nelle punizioni. Il cucchiaio contro l'Inghilterra a Euro 2012 è entrato nella storia.</p></div>
+      </div>
+    </section>
+
+    <!-- ===== PAGINA QUIZ ===== -->
+    <section id="page-quiz" class="page">
+      <h2 class="titolo-sezione">🧠 Quiz sul Brescia Calcio</h2>
+      <p>Metti alla prova le tue conoscenze sul <span class="ev">Brescia Calcio</span>! 12 domande sulla storia, i giocatori e i record del club.</p>
+      <div id="quiz-container"></div>
+    </section>
+
+  </main>
+
+  <!-- ======================== FOOTER ======================== -->
+  <footer>
+    <strong>🦁 Brescia Calcio — Sito Classe 2^N</strong><br>
+    Progetto scolastico di Informatica · Realizzato da <strong>Gjuliano Nikolli</strong> e <strong>Michele Dalogli</strong> della <strong>2^N</strong><br>
+    Fonti: Wikipedia, Treccani
+  </footer>
+
+  <!-- Pulsante torna su -->
+  <button id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Torna su">↑</button>
+
+  <!-- ======================== JAVASCRIPT ======================== -->
+  <script>
+    /* ---------- NAVIGAZIONE TRA PAGINE ---------- */
+    function showPage(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+      document.getElementById('page-' + id).classList.add('active');
+      document.getElementById('nav-' + id).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (id === 'quiz') initQuiz();
+    }
+
+    /* ---------- BARRA SCROLL E TORNA SU ---------- */
+    window.addEventListener('scroll', function () {
+      const pct = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+      document.getElementById('scroll-bar').style.width = pct + '%';
+      const btn = document.getElementById('back-to-top');
+      if (window.scrollY > 300) btn.classList.add('visible');
+      else btn.classList.remove('visible');
+    });
+
+    /* ---------- QUIZ ---------- */
+    const domande = [
+      { domanda: "In che anno è stato fondato il Brescia Calcio?", opzioni: ["1905", "1908", "1911", "1920"], corretta: 2, spiegazione: "Il Foot Ball Club Brescia nacque il 17 luglio 1911 dalla fusione di tre società cittadine." },
+      { domanda: "Qual è il soprannome del Brescia Calcio?", opzioni: ["Le Aquile", "Le Rondinelle", "I Leoni", "Le Vespe"], corretta: 1, spiegazione: "Il Brescia è soprannominato 'Le Rondinelle', mentre la Leonessa è il simbolo della città." },
+      { domanda: "Qual è il miglior piazzamento del Brescia nella storia della Serie A?", opzioni: ["3° posto", "5° posto", "8° posto", "10° posto"], corretta: 2, spiegazione: "L'8° posto nella stagione 2000–2001 è il miglior risultato nella storia del club." },
+      { domanda: "Quanti campionati di Serie B ha vinto il Brescia Calcio?", opzioni: ["2", "3", "4", "5"], corretta: 2, spiegazione: "Il Brescia ha vinto 4 campionati di Serie B: 1964–65, 1991–92, 1996–97 e 2018–19." },
+      { domanda: "Quale trofeo internazionale ha vinto il Brescia nel 1994?", opzioni: ["Coppa UEFA", "Coppa Anglo-Italiana", "Coppa Intertoto", "Coppa dei Campioni"], corretta: 1, spiegazione: "Il 16 marzo 1994, il Brescia batté il Notts County e vinse la Coppa Anglo-Italiana." },
+      { domanda: "Quanti gol ha segnato Roberto Baggio con la maglia del Brescia?", opzioni: ["28 gol", "36 gol", "46 gol", "55 gol"], corretta: 2, spiegazione: "Roberto Baggio segnò 46 gol in 101 presenze con la maglia del Brescia tra il 2000 e il 2004." },
+      { domanda: "In quale città è nato Andrea Pirlo?", opzioni: ["Brescia", "Flero", "Bergamo", "Milano"], corretta: 1, spiegazione: "Andrea Pirlo è nato a Flero, un piccolo comune in provincia di Brescia, il 19 maggio 1979." },
+      { domanda: "Chi era l'allenatore del Brescia durante la stagione 2000–2001?", opzioni: ["Giovanni Trapattoni", "Arrigo Sacchi", "Carlo Mazzone", "Marcello Lippi"], corretta: 2, spiegazione: "Carlo Mazzone guidò il Brescia all'8° posto e trasformò Pirlo in regista arretrato." },
+      { domanda: "Quale maglia non viene più assegnata al Brescia in onore di Baggio?", opzioni: ["n.7", "n.9", "n.10", "n.11"], corretta: 2, spiegazione: "Il numero 10, indossato da Roberto Baggio, è stato ritirato per sempre dal Brescia Calcio." },
+      { domanda: "Quante presenze totali ha collezionato Pirlo nella Nazionale italiana?", opzioni: ["89", "106", "116", "124"], corretta: 2, spiegazione: "Andrea Pirlo ha collezionato 116 presenze in Nazionale, quarto nella classifica all-time." },
+      { domanda: "In che anno Roberto Baggio vinse il Pallone d'Oro?", opzioni: ["1990", "1992", "1993", "1995"], corretta: 2, spiegazione: "Roberto Baggio vinse il Pallone d'Oro nel 1993, lo stesso anno del FIFA World Player." },
+      { domanda: "Come si chiama lo stadio del Brescia Calcio?", opzioni: ["Stadio Olimpico Grande Brescia", "Stadio Mario Rigamonti", "Stadio Leonessa", "Stadio Mompiano"], corretta: 1, spiegazione: "Il Brescia gioca allo Stadio Mario Rigamonti, inaugurato nel 1959, con circa 27.500 posti." }
+    ];
+
+    let corrente = 0, punteggio = 0, quizAvviato = false;
+
+    function initQuiz() {
+      if (quizAvviato) return;
+      quizAvviato = true;
+      corrente = 0; punteggio = 0;
+      renderDomanda();
+    }
+
+    function renderDomanda() {
+      const d = domande[corrente];
+      const pct = (corrente / domande.length) * 100;
+      const lettere = ['A','B','C','D'];
+      document.getElementById('quiz-container').innerHTML = `
+        <div class="quiz-wrap">
+          <div class="quiz-header">
+            <div class="quiz-label">Domanda ${corrente + 1} di ${domande.length}</div>
+            <div class="quiz-score">⭐ ${punteggio} corrette</div>
+          </div>
+          <div class="quiz-progress-bar">
+            <div class="quiz-progress-fill" style="width:${pct}%"></div>
+          </div>
+          <div class="quiz-question"><p>${d.domanda}</p></div>
+          <div class="quiz-options">
+            ${d.opzioni.map((o, i) => `
+              <button class="quiz-btn" onclick="scegli(${i})">
+                <span class="quiz-letter">${lettere[i]}</span> ${o}
+              </button>
+            `).join('')}
+          </div>
+          <div id="spiegazione" style="display:none;" class="quiz-explanation">💡 ${d.spiegazione}</div>
+          <button id="btn-avanti" class="quiz-next" style="display:none;" onclick="avanti()">
+            ${corrente + 1 >= domande.length ? '🏁 Vedi il risultato' : 'Prossima domanda →'}
+          </button>
+        </div>`;
+    }
+
+    function scegli(idx) {
+      const d = domande[corrente];
+      const btns = document.querySelectorAll('.quiz-btn');
+      btns.forEach(b => b.disabled = true);
+      btns[d.corretta].classList.add('correct');
+      if (idx !== d.corretta) btns[idx].classList.add('wrong');
+      else punteggio++;
+      document.getElementById('spiegazione').style.display = 'block';
+      document.getElementById('btn-avanti').style.display = 'block';
+    }
+
+    function avanti() {
+      corrente++;
+      if (corrente >= domande.length) {
+        mostraRisultato();
+      } else {
+        renderDomanda();
+      }
+    }
+
+    function mostraRisultato() {
+      const pct = Math.round((punteggio / domande.length) * 100);
+      let emoji, testo, colore;
+      if (pct >= 90) { emoji = '🏆'; testo = 'Esperto delle Rondinelle!'; colore = 'var(--oro)'; }
+      else if (pct >= 70) { emoji = '⭐'; testo = 'Ottimo tifoso!'; colore = 'var(--azzurro-glow)'; }
+      else if (pct >= 50) { emoji = '👍'; testo = 'Buona conoscenza!'; colore = 'var(--bianco)'; }
+      else { emoji = '📚'; testo = 'Devi studiare ancora!'; colore = 'var(--grigio-testo)'; }
+
+      document.getElementById('quiz-container').innerHTML = `
+        <div class="quiz-result">
+          <div class="quiz-result-box">
+            <div style="font-size:4rem;margin-bottom:16px;">${emoji}</div>
+            <div style="font-family:'Bebas Neue',sans-serif;font-size:4.5rem;letter-spacing:4px;color:${colore};line-height:1;">
+              ${punteggio}/${domande.length}
+            </div>
+            <p style="font-family:'Barlow Condensed',sans-serif;font-size:1.4rem;font-weight:700;color:var(--bianco);margin-top:12px;margin-bottom:8px;letter-spacing:2px;">
+              ${testo}
+            </p>
+            <p style="color:var(--grigio-testo);font-size:0.92rem;margin-bottom:32px;">
+              Hai risposto correttamente a <strong style="color:var(--bianco);">${punteggio}</strong> domande su
+              <strong style="color:var(--bianco);">${domande.length}</strong> —
+              <strong style="color:${colore};">${pct}%</strong>
+            </p>
+            <div style="height:8px;background:rgba(21,101,192,0.2);border-radius:8px;margin-bottom:32px;overflow:hidden;">
+              <div style="height:100%;border-radius:8px;background:linear-gradient(90deg,var(--azzurro-vivo),var(--oro));width:${(punteggio/domande.length)*100}%;transition:width 1s ease 0.2s;"></div>
+            </div>
+            <button onclick="ricomincia()" style="background:linear-gradient(135deg,var(--azzurro-vivo),var(--azzurro));color:var(--bianco);border:none;border-radius:12px;padding:14px 36px;font-size:1rem;font-weight:700;font-family:'Barlow Condensed',sans-serif;letter-spacing:2px;text-transform:uppercase;cursor:pointer;">
+              🔄 Riprova il Quiz
+            </button>
+          </div>
+        </div>`;
+    }
+
+    function ricomincia() {
+      corrente = 0; punteggio = 0;
+      renderDomanda();
+    }
+  </script>
+</body>
+</html>
